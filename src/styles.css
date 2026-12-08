@@ -171,3 +171,8 @@ html:not(.js) .empty button{display:none}
 .foot{border-top:1px solid var(--line)}
 .foot .wrap{padding-block:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:14px;color:var(--soft)}
 .foot nav{display:flex;gap:16px}
+/* Draft preview only (review notes are never in a live build) */
+.draftbar{background:#161616;color:#ffd400;font-weight:700;font-size:14px;text-align:center;padding:8px 12px;border-radius:8px;margin:10px 0}
+.rv{font-size:12.5px;line-height:1.4;background:#fff7cc;border:1px dashed #c9a400;border-radius:6px;padding:6px 8px;color:#3a3200}
+.rv b{color:#b00;margin-right:4px}
+.rv a{color:#0645ad;text-decoration:underline}

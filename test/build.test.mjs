@@ -127,6 +127,17 @@ test("site in a folder (GitHub Pages): links, assets and sitemap include the fol
  assert.match(r.read("sitemap.xml"), /<loc>https:\/\/someone\.github\.io\/rocket-specials\/boxer\/<\/loc>/);
 });
 
+test("review notes appear only in the draft preview, never in a live build", () => {
+ const d = sample(); d.deals[0].source = "https://example.co.za/p/1"; d.deals[0].review = "Check the card";
+ const draft = build(d, {}, ["--draft"]);
+ assert.equal(draft.status, 0, draft.stderr);
+ const dh = draft.read("index.html");
+ assert.match(dh, /class="draftbar"/);
+ assert.match(dh, /<a href="https:\/\/example\.co\.za\/p\/1" target="_blank" rel="noopener">Open source<\/a><br>Check the card/);
+ const live = build(checked()).read("index.html");
+ assert.doesNotMatch(live, /class="rv"|class="draftbar"|Not checked/);
+});
+
 test("analytics loads only from config", () => {
  assert.doesNotMatch(build(checked()).read("index.html"), /gtag|plausible/);
  const ga = build(checked(), { ANALYTICS_PROVIDER: "ga4", ANALYTICS_ID: "G-TEST123" }).read("index.html");

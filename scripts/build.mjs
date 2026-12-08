@@ -87,8 +87,15 @@ function card(d, i) {
   <div class="meta"><b>${esc(d.sname)}</b><span>Until ${esc(short(d.ends))}</span></div>
   <p class="name">${esc(d.name)} <span class="size">${esc(d.size)}</span></p>
   ${d.cond ? `<p class="cond">${esc(d.cond)}</p>` : ""}
-  <div class="buy"><span class="stk" aria-label="R${d.price.toFixed(2)}">${rand(d.price)}</span>${off}</div>
+  <div class="buy"><span class="stk" aria-label="R${d.price.toFixed(2)}">${rand(d.price)}</span>${off}</div>${draft && !d.checked ? review(d) : ""}
  </article>`;
+}
+// Draft preview only: what the reviewer needs to check on each unchecked deal. Never in a live build.
+function review(d) {
+ const src = !d.source ? "No source recorded"
+  : /^https:\/\//.test(d.source) ? `<a href="${esc(d.source)}" target="_blank" rel="noopener">Open source</a>`
+  : `Source: ${esc(d.source)}`;
+ return `\n  <div class="rv"><b>Not checked</b> ${src}${d.review ? `<br>${esc(d.review)}` : ""}</div>`;
 }
 /* Slots are written once, between fixed-size segments of cards. The page script only refills the segments. */
 function grid(list) {
@@ -183,7 +190,8 @@ function page(path, { title, desc, main, bodyAttrs = "", scripts = "", index = t
   title: esc(title), desc: esc(desc), canonical: esc(canonical), siteName: esc(cfg.siteName),
   robots: index ? "" : `<meta name="robots" content="noindex">\n`,
   v_css: ver["styles.css"], v_app: ver["app.js"], head_extra: headExtra,
-  body_attrs: bodyAttrs, main, scripts
+  body_attrs: bodyAttrs, scripts,
+  main: (draft ? `<div class="draftbar">Review copy. ${DEALS.filter(d => !d.checked).length} of ${DEALS.length} prices not checked yet. Not the live site.</div>\n` : "") + main
  });
  out(path === "/404.html" ? "404.html" : join(path, "index.html"), withBase(html));
  if (index) pages.push({ path, title });

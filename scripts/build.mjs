@@ -132,7 +132,10 @@ function notes(store) {
 ${TIPS}</div></section>`;
 }
 function leaflets(store) {
- const regions = [...new Set(DEALS.filter(d => !store || d.store === store.id).map(d => d.region))];
+ /* Where the prices came from, grouped by source: "Gauteng leaflet: Boxer and Usave; Online shop: Shoprite..." */
+ const bySource = {};
+ for (const d of DEALS.filter(d => !store || d.store === store.id)) (bySource[d.region] ||= new Set()).add(d.sname);
+ const sources = Object.entries(bySource).map(([r, names]) => store ? r : `${r}: ${listJoin([...names])}`).join("; ");
  const official = (store ? [store] : STORES).map(s => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.name)} <small>until ${esc(short(s.ends))}</small></a></li>`).join("");
  const others = STORES.filter(s => s !== store).map(s => `<li><a href="/${esc(s.slug)}/">${esc(s.name)} <small>${DEALS.filter(d => d.store === s.id).length} deals</small></a></li>`).join("");
  return `<section class="leaflets"><div class="wrap">
@@ -140,7 +143,7 @@ function leaflets(store) {
   <ul class="ll">${official}</ul>
   <h2>${store ? "Other retailers" : "Specials by retailer"}</h2>
   <ul class="ll">${others}</ul>
-  <p class="note">Prices are as advertised by each retailer in the ${esc(listJoin(regions))} leaflet${store ? "" : "s"} and can differ by region and store. Some deals need the retailer's loyalty card. Check in store before you buy. We are not affiliated with any retailer listed.</p>
+  <p class="note">Prices are as advertised by each retailer (${esc(sources)}) and can differ by region and store. Some deals need the retailer's loyalty card. Check in store before you buy. We are not affiliated with any retailer listed.</p>
 </div></section>`;
 }
 

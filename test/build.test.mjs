@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { validate } from "../scripts/validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const sample = () => JSON.parse(readFileSync(join(ROOT, "data/deals.json"), "utf8"));
+const sample = () => JSON.parse(readFileSync(join(ROOT, "test/fixture-deals.json"), "utf8"));
 const checked = () => { const d = sample(); d.deals.forEach(x => (x.checked = true)); return d; };
 const tmp = mkdtempSync(join(tmpdir(), "rs-test-"));
 process.on("exit", () => rmSync(tmp, { recursive: true, force: true }));

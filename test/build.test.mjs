@@ -59,7 +59,8 @@ test("a broken file stops the build", () => {
 
 test("live build refuses unchecked deals and missing site details", () => {
  assert.equal(build(sample()).status, 1);
- assert.match(build(checked(), { SITE_URL: "", CONTACT_EMAIL: "" }).stderr, /siteUrl is not set[\s\S]*contactEmail is not set/);
+ // contactEmail is now set in site.config.json, so only the missing site URL is reported here
+ assert.match(build(checked(), { SITE_URL: "" }).stderr, /siteUrl is not set/);
 });
 
 test("every deal is in the HTML and ad slots follow the placement rules", () => {

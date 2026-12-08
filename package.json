@@ -1,0 +1,14 @@
+{
+  "name": "rocket-specials",
+  "private": true,
+  "type": "module",
+  "description": "Weekly grocery specials from Boxer, Shoprite, Usave, Pick n Pay and Checkers. Static site built from data/deals.json.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "draft": "node scripts/build.mjs --draft",
+    "validate": "node scripts/validate.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

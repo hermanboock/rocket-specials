@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<link rel="canonical" href="{{canonical}}">
+{{robots}}<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{siteName}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:locale" content="en_ZA">
+<meta name="theme-color" content="#ffd400">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/assets/styles.css?v={{v_css}}">
+<script>document.documentElement.classList.add("js")</script>
+{{head_extra}}</head>
+<body{{body_attrs}}>
+<header class="top"><span class="nose" aria-hidden="true"></span><div class="wrap">
+  <a class="logo" href="/rocket/" aria-label="Rocket Specials: play with the rocket"><i aria-hidden="true">R</i>Rocket Specials</a>
+  <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+  <nav class="menu" id="menu" aria-label="Site" hidden><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
+</div></header>
+
+<main id="main">
+{{main}}
+</main>
+
+<footer class="foot"><div class="wrap">
+  <span>Rocket Specials</span>
+  <nav aria-label="Footer"><a href="/">Specials</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></nav>
+</div></footer>
+<script src="/assets/app.js?v={{v_app}}" defer></script>
+{{scripts}}</body>
+</html>

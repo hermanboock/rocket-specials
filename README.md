@@ -18,7 +18,7 @@ Only `data/deals.json` changes.
 
 1. Move the current file to `data/archive/<week.from>.json`.
 2. Write the new week: `week`, `summary` (this week's note, original text), each store's `ends` and `note`, and the deals.
-3. Prices exactly as advertised. `cond` holds any loyalty card or multi-buy condition. `ends: null` means the deal ends with the store's leaflet. `region` records which regional leaflet was used.
+3. Prices exactly as advertised. `cond` holds any loyalty card or multi-buy condition. `was` is the old price, or `null` when the leaflet prints none (Boxer and Usave usually don't); those cards show the price without "Save X%" and sort after deals with a known saving. `ends: null` means the deal ends with the store's leaflet. `region` records which regional leaflet was used.
 4. Every deal starts as `"checked": false`. A person checks each price against the official leaflet and sets it to `true`. The live build refuses unchecked deals.
 5. `npm run build` must pass, then deploy.
 

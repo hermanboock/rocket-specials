@@ -32,7 +32,7 @@ test("sample data passes in draft mode but not live", () => {
 
 test("validator rejects broken deals with clear messages", () => {
  const cases = [
-  [d => (d.deals[0].price = d.deals[0].was), /not lower than the old price/],
+  [d => { const x = d.deals.find(y => y.was); x.price = x.was; }, /not lower than the old price/],
   [d => (d.deals[0].store = "spar"), /unknown store "spar"/],
   [d => (d.deals[0].cat = "Liquor"), /unknown category "Liquor"/],
   [d => (d.deals[0].ends = "2026-02-30"), /"ends" must be null or a real date/],
@@ -40,7 +40,9 @@ test("validator rejects broken deals with clear messages", () => {
   [d => delete d.deals[0].size, /"size" is missing/],
   [d => (d.deals[0].price = 19.999), /at most 2 decimals/],
   [d => (d.stores[0].ends = "2026-11-30"), /before this week starts/],
-  [d => (d.summary = ""), /summary is missing/]
+  [d => (d.summary = ""), /summary is missing/],
+  [d => delete d.deals[0].was, /was must be null/],
+  [d => (d.deals[0].was = "R20"), /was must be null/]
  ];
  for (const [breakIt, msg] of cases) {
   const d = checked(); breakIt(d);
@@ -49,10 +51,10 @@ test("validator rejects broken deals with clear messages", () => {
 });
 
 test("a broken file stops the build", () => {
- const d = checked(); d.deals[2].price = 500;
+ const d = checked(); d.deals.find(x => x.name === "Beef stewing meat").price = 500;
  const r = build(d);
  assert.equal(r.status, 1);
- assert.match(r.stderr, /Long grain rice.*not lower than the old price/);
+ assert.match(r.stderr, /Beef stewing meat.*not lower than the old price/);
 });
 
 test("live build refuses unchecked deals and missing site details", () => {
@@ -115,4 +117,18 @@ test("analytics loads only from config", () => {
  const pl = build(checked(), { ANALYTICS_PROVIDER: "plausible", ANALYTICS_ID: "rocketspecials.test" }).read("privacy/index.html");
  assert.match(pl, /data-domain="rocketspecials\.test"/);
  assert.match(pl, /Plausible does not use cookies/);
+});
+
+test("deals with no old price: accepted, no saving shown, sorted after known savings", () => {
+ const d = checked();
+ assert.ok(d.deals.some(x => x.was === null), "sample data has Boxer/Usave deals without an old price");
+ assert.deepEqual(validate(d).errors, []);
+ const r = build(d);
+ assert.equal(r.status, 0, r.stderr);
+ const home = r.read("index.html");
+ const cards = [...home.matchAll(/<article class="card"[^>]*data-was="([^"]*)"[\s\S]*?<\/article>/g)];
+ assert.equal(cards.length, 24);
+ const firstNoWas = cards.findIndex(c => c[1] === "");
+ assert.ok(firstNoWas > 0 && cards.slice(firstNoWas).every(c => c[1] === ""), "no-old-price deals come last");
+ for (const c of cards) assert.equal(/Save \d+%/.test(c[0]), c[1] !== "");
 });

@@ -57,7 +57,8 @@ export function validate(data, { allowUnchecked = false } = {}) {
   else if (!cats.includes(d.cat)) E(`${at}: unknown category "${d.cat}". Use one of: ${cats.join(", ")}.`);
   for (const f of ["name", "size", "region"]) if (!str(d[f])) E(`${at}: "${f}" is missing.`);
   if (!money(d.price)) E(`${at}: price must be a number in rand with at most 2 decimals (got ${JSON.stringify(d.price)}).`);
-  if (!money(d.was)) E(`${at}: was must be a number in rand with at most 2 decimals (got ${JSON.stringify(d.was)}).`);
+  // was = null when the leaflet prints no old price (Boxer and Usave usually don't)
+  if (d.was !== null && !money(d.was)) E(`${at}: was must be null (no old price on the leaflet) or a number in rand with at most 2 decimals (got ${JSON.stringify(d.was)}).`);
   if (money(d.price) && money(d.was) && d.price >= d.was) E(`${at}: price R${d.price} is not lower than the old price R${d.was}.`);
   if (typeof d.cond !== "string") E(`${at}: "cond" must be text ("" when there is no condition).`);
   if (d.ends !== null && d.ends !== undefined) {

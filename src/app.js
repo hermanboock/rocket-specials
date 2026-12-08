@@ -38,7 +38,7 @@ const segSize = k => k === 0 ? AD_FIRST : AD_EVERY;
 const segs = [...grid.querySelectorAll(".seg")], pool = $("pool");
 const cards = [...grid.querySelectorAll(".card")].map((el, i) => ({
  el, i, store: el.dataset.store, cat: el.dataset.cat, sname: el.dataset.sname,
- price: +el.dataset.price, was: +el.dataset.was
+ price: +el.dataset.price, was: +el.dataset.was || 0
 }));
 const storeChips = [...document.querySelectorAll('#stores .chip')];
 const catChips = [...document.querySelectorAll('#cats .chip')];
@@ -79,7 +79,8 @@ function intro() {
  $("title").textContent = s ? `${s.dataset.name} specials` : "Grocery specials";
 }
 const SORTS = {
- save: (a, b) => (b.was - b.price) / b.was - (a.was - a.price) / a.was,
+ /* No old price (was = 0) counts as 0% saving and sorts last */
+ save: (a, b) => (b.was ? (b.was - b.price) / b.was : 0) - (a.was ? (a.was - a.price) / a.was : 0),
  low: (a, b) => a.price - b.price,
  store: (a, b) => a.sname.localeCompare(b.sname) || a.price - b.price
 };

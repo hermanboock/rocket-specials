@@ -57,7 +57,9 @@ const storeById = Object.fromEntries(STORES.map(s => [s.id, s]));
 const DEALS = data.deals.map(d => ({ ...d, ends: d.ends || storeById[d.store].ends, sname: storeById[d.store].name }));
 const weekText = `${short(data.week.from)} to ${short(data.week.to)}`;
 const AD_FIRST = 3, AD_EVERY = 5;
-const bySaving = (a, b) => (b.was - b.price) / b.was - (a.was - a.price) / a.was;
+/* Deals with no old price count as 0% saving, so they sort after every deal with a known saving */
+const saving = d => d.was ? (d.was - d.price) / d.was : 0;
+const bySaving = (a, b) => saving(b) - saving(a);
 
 /* ---------- Ad slots: placeholders until an AdSense client ID is configured ---------- */
 function adInFeed(k) {
@@ -76,12 +78,12 @@ function adWide() {
 
 /* ---------- Deal list pieces ---------- */
 function card(d, i) {
- const pct = Math.round((d.was - d.price) / d.was * 100);
- return `<article class="card" style="--i:${Math.min(i, 10)}" data-store="${esc(d.store)}" data-cat="${esc(d.cat)}" data-sname="${esc(d.sname)}" data-price="${d.price}" data-was="${d.was}">
+ const off = d.was ? `<span class="off"><s>R${d.was.toFixed(2)}</s><strong>Save ${Math.round(saving(d) * 100)}%</strong></span>` : "";
+ return `<article class="card" style="--i:${Math.min(i, 10)}" data-store="${esc(d.store)}" data-cat="${esc(d.cat)}" data-sname="${esc(d.sname)}" data-price="${d.price}" data-was="${d.was || ""}">
   <div class="meta"><b>${esc(d.sname)}</b><span>Until ${esc(short(d.ends))}</span></div>
   <p class="name">${esc(d.name)} <span class="size">${esc(d.size)}</span></p>
   ${d.cond ? `<p class="cond">${esc(d.cond)}</p>` : ""}
-  <div class="buy"><span class="stk" aria-label="R${d.price.toFixed(2)}">${rand(d.price)}</span><span class="off"><s>R${d.was.toFixed(2)}</s><strong>Save ${pct}%</strong></span></div>
+  <div class="buy"><span class="stk" aria-label="R${d.price.toFixed(2)}">${rand(d.price)}</span>${off}</div>
  </article>`;
 }
 /* Slots are written once, between fixed-size segments of cards. The page script only refills the segments. */

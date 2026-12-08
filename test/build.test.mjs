@@ -59,8 +59,10 @@ test("a broken file stops the build", () => {
 
 test("live build refuses unchecked deals and missing site details", () => {
  assert.equal(build(sample()).status, 1);
- // contactEmail is now set in site.config.json, so only the missing site URL is reported here
- assert.match(build(checked(), { SITE_URL: "" }).stderr, /siteUrl is not set/);
+ // the real site.config.json is filled in, so use an empty one to prove the check still works
+ const emptyCfg = join(tmp, "empty-config.json");
+ writeFileSync(emptyCfg, JSON.stringify({ siteName: "Rocket Specials", siteUrl: "", contactEmail: "" }));
+ assert.match(build(checked(), { SITE_URL: "", CONTACT_EMAIL: "", RS_CONFIG: emptyCfg }).stderr, /siteUrl is not set[\s\S]*contactEmail is not set/);
 });
 
 test("every deal is in the HTML and ad slots follow the placement rules", () => {

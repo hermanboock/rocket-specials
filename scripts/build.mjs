@@ -15,7 +15,7 @@ const rd = p => readFileSync(join(ROOT, p), "utf8");
 const fail = msg => { console.error(`\nBuild stopped: ${msg}\n`); process.exit(1); };
 
 /* ---------- Config: site.config.json, overridden by environment variables (Netlify) ---------- */
-const file = JSON.parse(rd("site.config.json"));
+const file = JSON.parse(process.env.RS_CONFIG ? readFileSync(process.env.RS_CONFIG, "utf8") : rd("site.config.json"));
 const env = (name, fallback) => (process.env[name] !== undefined && process.env[name] !== "" ? process.env[name] : fallback) || "";
 const cfg = {
  siteName: file.siteName || "Rocket Specials",

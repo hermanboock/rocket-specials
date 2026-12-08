@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
 const PORT = Number(process.env.PORT) || 4173;
-if (!process.argv.includes("--no-build")) execFileSync(process.execPath, [join(ROOT, "scripts/build.mjs"), "--draft"], { stdio: "inherit" });
+if (!process.argv.includes("--no-build")) execFileSync(process.execPath, [join(ROOT, "scripts/build.mjs"), "--draft"], { stdio: "inherit", env: { ...process.env, SITE_URL: `http://localhost:${PORT}` } });
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".json": "application/json" };
 createServer(async (req, res) => {

@@ -37,6 +37,10 @@ if (cfg.analytics && !cfg.analyticsId) problems.push(`analytics.id is empty: set
 if (problems.length) fail("\n  - " + problems.join("\n  - "));
 if (!cfg.siteUrl) cfg.siteUrl = "http://localhost:4173";
 if (!cfg.contactEmail) cfg.contactEmail = "hello@example.co.za";
+// Folder the site lives in, e.g. "/rocket-specials" for https://user.github.io/rocket-specials ("" at a domain root).
+// Templates write links as "/about/"; withBase() puts this folder in front of them.
+const BASE = new URL(cfg.siteUrl).pathname.replace(/\/+$/, "");
+const withBase = html => BASE ? html.replace(/\b(href|src)="\/(?!\/)/g, `$1="${BASE}/`) : html;
 const adsLive = !!cfg.adClient;
 if (adsLive && !cfg.adInFeedSlot) console.warn("  warning: AdSense client is set but no in-feed slot ID; deal-list slots will be empty boxes.");
 
@@ -181,7 +185,7 @@ function page(path, { title, desc, main, bodyAttrs = "", scripts = "", index = t
   v_css: ver["styles.css"], v_app: ver["app.js"], head_extra: headExtra,
   body_attrs: bodyAttrs, main, scripts
  });
- out(path === "/404.html" ? "404.html" : join(path, "index.html"), html);
+ out(path === "/404.html" ? "404.html" : join(path, "index.html"), withBase(html));
  if (index) pages.push({ path, title });
 }
 
@@ -226,6 +230,8 @@ ${pages.map(p => `  <url><loc>${esc(cfg.siteUrl + p.path)}</loc><lastmod>${today
 </urlset>
 `);
 out("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${cfg.siteUrl}/sitemap.xml\n`);
+// ads.txt only counts at the root of a domain, so in a folder (GitHub Pages project site) AdSense cannot verify it.
+if (adsLive && BASE) console.warn(`  warning: the site is in a folder (${BASE}); AdSense needs ads.txt at the domain root, so use your own domain before switching ads on.`);
 if (adsLive) out("ads.txt", `google.com, ${cfg.adClient.replace(/^ca-/, "")}, DIRECT, f08c47fec0942fa0\n`);
 out("favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffd400"/><rect x="10" y="10" width="44" height="44" rx="8" fill="#fff"/><text x="32" y="46" text-anchor="middle" font-family="Archivo,Arial Black,Arial,sans-serif" font-weight="900" font-size="36" fill="#d7191f">R</text></svg>\n`);
 

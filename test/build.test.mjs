@@ -113,6 +113,20 @@ test("SEO: sitemap lists every page, titles unique, canonical and robots", () =>
  assert.match(r.read("contact/index.html"), /team@rocketspecials\.test/);
 });
 
+test("site in a folder (GitHub Pages): links, assets and sitemap include the folder", () => {
+ const r = build(checked(), { SITE_URL: "https://someone.github.io/rocket-specials/" });
+ assert.equal(r.status, 0, r.stderr);
+ const home = r.read("index.html");
+ assert.match(home, /href="\/rocket-specials\/assets\/styles\.css\?v=/);
+ assert.match(home, /src="\/rocket-specials\/assets\/app\.js\?v=/);
+ assert.match(home, /href="\/rocket-specials\/boxer\/"/);
+ assert.match(home, /<link rel="canonical" href="https:\/\/someone\.github\.io\/rocket-specials\/">/);
+ assert.doesNotMatch(home, /(href|src)="\/(?!rocket-specials\/|\/)/, "no link points at the domain root");
+ assert.match(r.read("rocket/index.html"), /src="\/rocket-specials\/assets\/game\.js/);
+ assert.match(r.read("404.html"), /href="\/rocket-specials\/"/);
+ assert.match(r.read("sitemap.xml"), /<loc>https:\/\/someone\.github\.io\/rocket-specials\/boxer\/<\/loc>/);
+});
+
 test("analytics loads only from config", () => {
  assert.doesNotMatch(build(checked()).read("index.html"), /gtag|plausible/);
  const ga = build(checked(), { ANALYTICS_PROVIDER: "ga4", ANALYTICS_ID: "G-TEST123" }).read("index.html");

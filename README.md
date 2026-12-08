@@ -20,9 +20,11 @@ Only `data/deals.json` changes.
 2. Write the new week: `week`, `summary` (this week's note, original text), each store's `ends` and `note`, and the deals.
 3. Prices exactly as advertised. `cond` holds any loyalty card or multi-buy condition. `was` is the old price, or `null` when the leaflet prints none (Boxer and Usave usually don't); those cards show the price without "Save X%" and sort after deals with a known saving. `ends: null` means the deal ends with the store's leaflet. `region` records which regional leaflet was used.
 4. Every deal starts as `"checked": false`. A person checks each price against the official leaflet and sets it to `true`. The live build refuses unchecked deals.
-5. `npm run build` must pass, then deploy.
+5. `npm run build` must pass, then push to `main`. The GitHub workflow (`.github/workflows/pages.yml`) runs the tests and the live build and publishes `dist/` to GitHub Pages. If any price is unchecked the build stops and the old site stays up.
 
-The current file holds the prototype's sample prices, all unchecked, so the live build refuses it on purpose.
+## Hosting
+
+For now the site is on GitHub Pages at https://hermanboock.github.io/rocket-specials (a folder, not its own domain). The build puts that folder in front of every link. To move to a real domain later, change `siteUrl` and either add the domain in the repo's Pages settings or deploy to Netlify (`netlify.toml` is ready). AdSense needs `ads.txt` at the root of a domain, so get a real domain before switching ads on.
 
 ## Config
 
@@ -30,7 +32,7 @@ The current file holds the prototype's sample prices, all unchecked, so the live
 
 | Setting | Env variable | Notes |
 | --- | --- | --- |
-| `siteUrl` | `SITE_URL` | Used for canonical links, sitemap and robots.txt. Falls back to Netlify's `URL` |
+| `siteUrl` | `SITE_URL` | Used for canonical links, sitemap and robots.txt. If it has a folder (`/rocket-specials`), every link gets that folder. Falls back to Netlify's `URL` |
 | `contactEmail` | `CONTACT_EMAIL` | Shown on the Contact page |
 | `adsense.client` | `ADSENSE_CLIENT` | `ca-pub-...`. Empty = grey "Advertisement" placeholders and no `ads.txt` |
 | `adsense.inFeedSlot` / `inFeedLayoutKey` | `ADSENSE_INFEED_SLOT` / `ADSENSE_INFEED_LAYOUT_KEY` | In-feed unit for the deal list |
